@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Онлайн-тест: Цифровая гигиена и информационная безопасность (12 вопросов)</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45;margin:24px;max-width:980px}
+    h1{font-size:22px;margin:0 0 8px}
+    .meta{color:#555;margin:0 0 18px}
+    .card{border:1px solid #ddd;border-radius:12px;padding:16px 16px;margin:12px 0;background:#fff}
+    .qtitle{font-weight:700;margin:0 0 10px}
+    .opt{display:block;margin:6px 0;padding:8px 10px;border:1px solid #eee;border-radius:10px;cursor:pointer}
+    .opt input{margin-right:8px}
+    .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{border:1px solid #111;background:#111;color:#fff;border-radius:12px;padding:10px 14px;cursor:pointer}
+    button.secondary{background:#fff;color:#111}
+    .result{border:1px solid #cfe3d6;background:#f2fbf6;border-radius:12px;padding:14px;margin-top:16px;display:none}
+    .ok{border-color:#bfe3c7;background:#f2fbf6}
+    .bad{border-color:#f2c6c6;background:#fff3f3}
+    .explain{color:#444;margin:10px 0 0;font-size:14px}
+    .small{font-size:13px;color:#555}
+  </style>
+</head>
+<body>
+  <h1>Онлайн-тест (12 вопросов): «Цифровая гигиена и информационная безопасность»</h1>
+  <p class="meta">Дисциплина (пример): Информатика и ИКТ. Формат: один правильный ответ. Время: 10–15 минут.</p>
+
+  <div id="quiz"></div>
+
+  <div class="btnrow">
+    <button id="submit">Завершить тест</button>
+    <button class="secondary" id="reset">Сбросить ответы</button>
+  </div>
+
+  <div class="result" id="resultBox">
+    <div id="scoreLine" style="font-weight:700"></div>
+    <div class="small" id="hintLine"></div>
+  </div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "1) Что такое фишинг?",
+    options: [
+      "Установка антивируса на компьютер",
+      "Мошенническая попытка получить данные через поддельные сообщения/сайты",
+      "Шифрование данных на диске",
+      "Резервное копирование файлов"
+    ],
+    a: 1,
+    explain: "Фишинг — это социальная инженерия: поддельные письма/страницы для кражи паролей и других данных."
+  },
+  {
+    q: "2) Какой пароль считается наиболее устойчивым?",
+    options: [
+      "qwerty2025",
+      "Дата рождения + имя",
+      "Длинная фраза/пароль из 12–16+ символов с разными типами знаков",
+      "Один и тот же пароль для всех сервисов"
+    ],
+    a: 2,
+    explain: "Устойчивость повышают длина и непредсказуемость, а не «сложные» но короткие комбинации."
+  },
+  {
+    q: "3) Для чего нужна двухфакторная аутентификация (2FA)?",
+    options: [
+      "Чтобы ускорить вход в аккаунт",
+      "Чтобы вход подтверждался двумя независимыми факторами (например, пароль + код)",
+      "Чтобы хранить пароль в браузере",
+      "Чтобы отключить уведомления безопасности"
+    ],
+    a: 1,
+    explain: "2FA снижает риск взлома даже при утечке пароля."
+  },
+  {
+    q: "4) Какое действие наиболее безопасно при получении письма «Ваш аккаунт заблокирован, срочно перейдите по ссылке»?",
+    options: [
+      "Сразу перейти по ссылке и ввести пароль",
+      "Ответить отправителю и попросить уточнить причину",
+      "Открыть сайт сервиса вручную (в адресной строке) или через официальное приложение и проверить уведомления",
+      "Переслать письмо друзьям, чтобы они проверили"
+    ],
+    a: 2,
+    explain: "Не переходят по подозрительным ссылкам. Проверяют состояние аккаунта через официальный путь."
+  },
+  {
+    q: "5) Что означает https в адресной строке?",
+    options: [
+      "Сайт точно честный и безопасный",
+      "Соединение шифруется (TLS), но это не гарантирует добросовестность сайта",
+      "Сайт не собирает персональные данные",
+      "На сайте нет вредоносного кода"
+    ],
+    a: 1,
+    explain: "HTTPS защищает канал связи, но фишинговый сайт тоже может иметь HTTPS."
+  },
+  {
+    q: "6) Что такое резервное копирование (backup)?",
+    options: [
+      "Удаление лишних файлов для освобождения места",
+      "Создание копии данных на отдельном носителе/в облаке для восстановления при потере",
+      "Запуск проверки антивирусом",
+      "Шифрование файлов паролем"
+    ],
+    a: 1,
+    explain: "Backup нужен для восстановления данных после сбоя, удаления или атаки."
+  },
+  {
+    q: "7) Какой вариант лучше всего снижает риск заражения вредоносным ПО?",
+    options: [
+      "Скачивать программы только из проверенных источников и регулярно обновлять систему",
+      "Открывать все вложения, чтобы убедиться, что они безопасны",
+      "Отключить обновления, чтобы «не мешали»",
+      "Использовать один пароль на всё, чтобы не забыть"
+    ],
+    a: 0,
+    explain: "Обновления закрывают уязвимости, а источники загрузки должны быть надёжными."
+  },
+  {
+    q: "8) Что такое социальная инженерия?",
+    options: [
+      "Разработка сайтов и приложений",
+      "Методы манипуляции людьми для получения доступа к информации/системам",
+      "Способ шифрования данных",
+      "Способ ускорения интернета"
+    ],
+    a: 1,
+    explain: "Злоумышленник использует доверие, страх или спешку, чтобы человек сам выдал данные."
+  },
+  {
+    q: "9) Какие из перечисленных данных НЕ стоит публиковать в открытом доступе?",
+    options: [
+      "Номер документа, адрес проживания, данные банковской карты",
+      "Любимые книги и фильмы",
+      "Общие интересы",
+      "Никнейм в игре"
+    ],
+    a: 0,
+    explain: "Персональные и финансовые данные — зона повышенного риска."
+  },
+  {
+    q: "10) Что является признаком подозрительного сайта/сообщения?",
+    options: [
+      "Требование срочно ввести пароль/код и давление временем",
+      "Точная грамматика и аккуратный дизайн",
+      "Наличие контактов компании",
+      "Адрес сайта совпадает с официальным доменом"
+    ],
+    a: 0,
+    explain: "Мошенники часто создают ощущение срочности: «иначе всё потеряете»."
+  },
+  {
+    q: "11) Зачем нужны обновления (патчи) операционной системы и приложений?",
+    options: [
+      "Только чтобы менять дизайн",
+      "Чтобы закрывать уязвимости и исправлять ошибки, повышая безопасность",
+      "Чтобы уменьшить безопасность",
+      "Чтобы отключить антивирус"
+    ],
+    a: 1,
+    explain: "Обновления часто содержат исправления критических уязвимостей."
+  },
+  {
+    q: "12) Какой вариант является наиболее правильной реакцией на подозрение, что аккаунт взломан?",
+    options: [
+      "Ничего не делать, само пройдёт",
+      "Сменить пароль на короткий и простой",
+      "Сменить пароль на уникальный, включить 2FA, завершить активные сессии и проверить устройства",
+      "Удалить приложение и забыть"
+    ],
+    a: 2,
+    explain: "Нужны меры восстановления: смена пароля, 2FA, проверка сессий и безопасности."
+  }
+];
+
+function render(){
+  const root = document.getElementById("quiz");
+  root.innerHTML = "";
+  QUESTIONS.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.q = idx;
+
+    const t = document.createElement("div");
+    t.className = "qtitle";
+    t.textContent = item.q;
+    card.appendChild(t);
+
+    item.options.forEach((opt, j) => {
+      const label = document.createElement("label");
+      label.className = "opt";
+      label.innerHTML = `<input type="radio" name="q${idx}" value="${j}"> ${opt}`;
+      card.appendChild(label);
+    });
+
+    const ex = document.createElement("div");
+    ex.className = "explain";
+    ex.style.display = "none";
+    ex.textContent = item.explain;
+    card.appendChild(ex);
+
+    root.appendChild(card);
+  });
+}
+
+function grade(){
+  let score = 0;
+  let answered = 0;
+
+  document.querySelectorAll(".card").forEach(card => {
+    const idx = Number(card.dataset.q);
+    const correct = QUESTIONS[idx].a;
+    const chosen = card.querySelector(`input[name="q${idx}"]:checked`);
+    const ex = card.querySelector(".explain");
+
+    card.classList.remove("ok", "bad");
+
+    if (chosen){
+      answered++;
+      const val = Number(chosen.value);
+      if (val === correct){
+        score++;
+        card.classList.add("ok");
+      } else {
+        card.classList.add("bad");
+      }
+    } else {
+      card.classList.add("bad");
+    }
+    ex.style.display = "block";
+  });
+
+  const resultBox = document.getElementById("resultBox");
+  const scoreLine = document.getElementById("scoreLine");
+  const hintLine = document.getElementById("hintLine");
+
+  scoreLine.textContent = `Ваш результат: ${score} из ${QUESTIONS.length} (${Math.round((score/QUESTIONS.length)*100)}%)`;
+  hintLine.textContent = answered < QUESTIONS.length
+    ? `Ответы даны не на все вопросы: ${answered}/${QUESTIONS.length}. Незаполненные вопросы отмечены красным.`
+    : "Все вопросы отвечены. Ошибки отмечены красным, правильные — зелёным.";
+
+  resultBox.style.display = "block";
+  window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+}
+
+function resetAll(){
+  document.querySelectorAll("input[type=radio]").forEach(i => i.checked = false);
+  document.querySelectorAll(".card").forEach(card => {
+    card.classList.remove("ok","bad");
+    card.querySelector(".explain").style.display = "none";
+  });
+  document.getElementById("resultBox").style.display = "none";
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+render();
+document.getElementById("submit").addEventListener("click", grade);
+document.getElementById("reset").addEventListener("click", resetAll);
+</script>
+
+  <p class="small" style="margin-top:18px">
+    Подсказка для отчёта: этот тест можно разместить на сайте/Google Drive/GitHub Pages и получить публичную ссылку.
+  </p>
+</body>
+</html>
